@@ -1,0 +1,424 @@
+name: cuearena-production
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-app-environment: &app-environment
+  APP_NAME: ${APP_NAME:-CueBoard}
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_KEY: ${APP_KEY:?Set APP_KEY in .env.production}
+  APP_URL: https://${API_DOMAIN:?Set API_DOMAIN in .env.production}
+  APP_LOCALE: ${APP_LOCALE:-en}
+  APP_FALLBACK_LOCALE: ${APP_FALLBACK_LOCALE:-en}
+  APP_FAKER_LOCALE: ${APP_FAKER_LOCALE:-en_US}
+  APP_TIMEZONE: ${APP_TIMEZONE:-UTC}
+  TRUSTED_PROXIES: ${TRUSTED_PROXIES:-REMOTE_ADDR}
+  CORS_ALLOWED_ORIGINS: https://${FRONTEND_DOMAIN:?Set FRONTEND_DOMAIN in .env.production}
+  DB_CONNECTION: mysql
+  DB_HOST: mysql
+  DB_PORT: "3306"
+  DB_DATABASE: ${DB_DATABASE:?Set DB_DATABASE in .env.production}
+  DB_USERNAME: ${DB_USERNAME:?Set DB_USERNAME in .env.production}
+  DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.production}
+  SESSION_DRIVER: ${SESSION_DRIVER:-database}
+  SESSION_LIFETIME: ${SESSION_LIFETIME:-120}
+  SESSION_ENCRYPT: ${SESSION_ENCRYPT:-true}
+  SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-true}
+  SESSION_SAME_SITE: ${SESSION_SAME_SITE:-lax}
+  CACHE_STORE: ${CACHE_STORE:-database}
+  QUEUE_CONNECTION: ${QUEUE_CONNECTION:-database}
+  DB_QUEUE_RETRY_AFTER: ${DB_QUEUE_RETRY_AFTER:-120}
+  QUEUE_FAILED_DRIVER: ${QUEUE_FAILED_DRIVER:-database-uuids}
+  BROADCAST_CONNECTION: reverb
+  FILESYSTEM_DISK: ${FILESYSTEM_DISK:-local}
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  REVERB_APP_ID: ${REVERB_APP_ID:?Set REVERB_APP_ID in .env.production}
+  REVERB_APP_KEY: ${REVERB_APP_KEY:?Set REVERB_APP_KEY in .env.production}
+  REVERB_APP_SECRET: ${REVERB_APP_SECRET:?Set REVERB_APP_SECRET in .env.production}
+  REVERB_HOST: reverb
+  REVERB_PORT: "8080"
+  REVERB_SCHEME: http
+  REVERB_SERVER_HOST: 0.0.0.0
+  REVERB_SERVER_PORT: "8080"
+  REVERB_ALLOWED_ORIGINS: https://${FRONTEND_DOMAIN:?Set FRONTEND_DOMAIN in .env.production}
+  ORGANIZER_FRONTEND_URL: https://${FRONTEND_DOMAIN:?Set FRONTEND_DOMAIN in .env.production}
+  FRONTEND_URL: https://${FRONTEND_DOMAIN:?Set FRONTEND_DOMAIN in .env.production}
+  FACEBOOK_CLIENT_ID: ${FACEBOOK_CLIENT_ID:-}
+  FACEBOOK_CLIENT_SECRET: ${FACEBOOK_CLIENT_SECRET:-}
+  FACEBOOK_REDIRECT_URI: https://${API_DOMAIN:?Set API_DOMAIN in .env.production}/auth/facebook/callback
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  GOOGLE_REDIRECT_URI: https://${API_DOMAIN:?Set API_DOMAIN in .env.production}/auth/google/callback
+  MAIL_MAILER: ${MAIL_MAILER:-smtp}
+  MAIL_HOST: ${MAIL_HOST:?Set MAIL_HOST in .env.production}
+  MAIL_PORT: ${MAIL_PORT:-587}
+  MAIL_USERNAME: ${MAIL_USERNAME:?Set MAIL_USERNAME in .env.production}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:?Set MAIL_PASSWORD in .env.production}
+  MAIL_SCHEME: ${MAIL_SCHEME:-smtp}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:?Set MAIL_FROM_ADDRESS in .env.production}
+  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-CueBoard}
+
+services:
+  proxy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    environment:
+      FRONTEND_DOMAIN: ${FRONTEND_DOMAIN:?Set FRONTEND_DOMAIN in .env.production}
+      API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN in .env.production}
+      WEBSOCKET_DOMAIN: ${WEBSOCKET_DOMAIN:?Set WEBSOCKET_DOMAIN in .env.production}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env.production}
+    ports:
+      - "80:80/tcp"
+      - "443:443/tcp"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - edge
+    healthcheck:
+      test: ["CMD", "caddy", "validate", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    mem_limit: 256m
+    cpus: 0.25
+
+  frontend:
+    image: "${FRONTEND_IMAGE:-cuearena/frontend}:${IMAGE_TAG:?Set IMAGE_TAG in .env.production}"
+    build:
+      context: ../../../cue_arena
+      dockerfile: Dockerfile.prod
+      args:
+        APP_VERSION: ${IMAGE_TAG:?Set IMAGE_TAG in .env.production}
+        VITE_USE_MOCK_API: ${VITE_USE_MOCK_API:-false}
+        VITE_USE_MOCK_NEWS_API: ${VITE_USE_MOCK_NEWS_API:-false}
+        VITE_USE_PLAYER_DETAIL_MOCK: ${VITE_USE_PLAYER_DETAIL_MOCK:-false}
+        VITE_API_BASE_URL: https://${API_DOMAIN:?Set API_DOMAIN in .env.production}
+        VITE_ADMIN_ORIGIN: https://${API_DOMAIN:?Set API_DOMAIN in .env.production}
+        VITE_REVERB_APP_KEY: ${REVERB_APP_KEY:?Set REVERB_APP_KEY in .env.production}
+        VITE_REVERB_HOST: ${WEBSOCKET_DOMAIN:?Set WEBSOCKET_DOMAIN in .env.production}
+        VITE_REVERB_PORT: "443"
+        VITE_REVERB_SCHEME: https
+    restart: unless-stopped
+    expose:
+      - "8080"
+    networks:
+      - edge
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx:uid=101,gid=101,mode=0755
+      - /var/run:uid=101,gid=101,mode=0755
+      - /tmp:uid=101,gid=101,mode=0755
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s
+    mem_limit: 128m
+    cpus: 0.25
+
+  php-fpm:
+    image: "${BACKEND_IMAGE:-cuearena/backend}:${IMAGE_TAG:?Set IMAGE_TAG in .env.production}"
+    build:
+      context: ../..
+      dockerfile: Dockerfile.prod
+      target: production
+      args:
+        APP_VERSION: ${IMAGE_TAG:?Set IMAGE_TAG in .env.production}
+    restart: unless-stopped
+    environment: *app-environment
+    expose:
+      - "9000"
+    volumes:
+      - public_storage:/var/www/html/storage/app/public
+      - private_storage:/var/www/html/storage/app/private
+      - public_uploads:/var/www/html/public/uploads
+    networks:
+      - app
+      - data
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/www/html/bootstrap/cache:uid=33,gid=33,mode=0755
+      - /var/www/html/storage/framework:uid=33,gid=33,mode=0755
+    mem_limit: 2304m
+    cpus: 2.0
+    healthcheck:
+      test:
+        - CMD
+        - php
+        - -r
+        - "$$s = @fsockopen('127.0.0.1', 9000, $$errno, $$errstr, 1); exit($$s ? 0 : 1);"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  backend-nginx:
+    image: "${BACKEND_NGINX_IMAGE:-cuearena/backend-nginx}:${IMAGE_TAG:?Set IMAGE_TAG in .env.production}"
+    build:
+      context: ../..
+      dockerfile: Dockerfile.prod
+      target: nginx-production
+      args:
+        APP_VERSION: ${IMAGE_TAG:?Set IMAGE_TAG in .env.production}
+    restart: unless-stopped
+    expose:
+      - "8080"
+    volumes:
+      - public_storage:/var/www/html/storage/app/public:ro
+      - public_uploads:/var/www/html/public/uploads:ro
+    networks:
+      - edge
+      - app
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx:uid=101,gid=101,mode=0755
+      - /var/run:uid=101,gid=101,mode=0755
+      - /tmp:uid=101,gid=101,mode=0755
+    mem_limit: 256m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/up || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s
+    depends_on:
+      php-fpm:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:?Set DB_DATABASE in .env.production}
+      MYSQL_USER: ${DB_USERNAME:?Set DB_USERNAME in .env.production}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.production}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env.production}
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-buffer-pool-size=1G
+      - --max-connections=100
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin ping -h 127.0.0.1 -uroot --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1536m
+    cpus: 1.5
+
+  queue-worker:
+    image: "${BACKEND_IMAGE:-cuearena/backend}:${IMAGE_TAG:?Set IMAGE_TAG in .env.production}"
+    restart: unless-stopped
+    command: ["php", "artisan", "queue:work", "database", "--sleep=3", "--tries=3", "--timeout=90", "--memory=256", "--max-time=3600"]
+    environment: *app-environment
+    volumes:
+      - public_storage:/var/www/html/storage/app/public
+      - private_storage:/var/www/html/storage/app/private
+      - public_uploads:/var/www/html/public/uploads
+    networks:
+      - app
+      - data
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/www/html/bootstrap/cache:uid=33,gid=33,mode=0755
+      - /var/www/html/storage/framework:uid=33,gid=33,mode=0755
+    mem_limit: 512m
+    cpus: 1.0
+    healthcheck:
+      test:
+        - CMD
+        - php
+        - -r
+        - "$$cmd = @file_get_contents('/proc/1/cmdline'); exit($$cmd !== false && str_contains($$cmd, 'queue:work') ? 0 : 1);"
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 2m
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  reverb:
+    image: "${BACKEND_IMAGE:-cuearena/backend}:${IMAGE_TAG:?Set IMAGE_TAG in .env.production}"
+    restart: unless-stopped
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+    environment: *app-environment
+    expose:
+      - "8080"
+    networks:
+      - edge
+      - app
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/www/html/bootstrap/cache:uid=33,gid=33,mode=0755
+      - /var/www/html/storage/framework:uid=33,gid=33,mode=0755
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    mem_limit: 384m
+    cpus: 1.0
+    healthcheck:
+      test:
+        - CMD
+        - php
+        - -r
+        - "$$s = @fsockopen('127.0.0.1', 8080, $$errno, $$errstr, 1); exit($$s ? 0 : 1);"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s
+
+  migrate:
+    image: "${BACKEND_IMAGE:-cuearena/backend}:${IMAGE_TAG:?Set IMAGE_TAG in .env.production}"
+    profiles: ["ops"]
+    command: ["php", "artisan", "migrate", "--force"]
+    environment: *app-environment
+    volumes:
+      - public_storage:/var/www/html/storage/app/public
+      - private_storage:/var/www/html/storage/app/private
+      - public_uploads:/var/www/html/public/uploads
+    networks:
+      - app
+      - data
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/www/html/bootstrap/cache:uid=33,gid=33,mode=0755
+      - /var/www/html/storage/framework:uid=33,gid=33,mode=0755
+    restart: "no"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  backup:
+    image: "${BACKUP_IMAGE:-cuearena/backup}:${IMAGE_TAG:?Set IMAGE_TAG in .env.production}"
+    build:
+      context: ./backup
+      dockerfile: Dockerfile
+      args:
+        APP_VERSION: ${IMAGE_TAG:?Set IMAGE_TAG in .env.production}
+    restart: unless-stopped
+    environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_DATABASE: ${DB_DATABASE:?Set DB_DATABASE in .env.production}
+      DB_USERNAME: ${DB_USERNAME:?Set DB_USERNAME in .env.production}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.production}
+    env_file:
+      - .env.backup
+    volumes:
+      - public_storage:/data/public-storage:ro
+      - private_storage:/data/private-storage:ro
+      - public_uploads:/data/public-uploads:ro
+      - backup_state:/backup-state
+    networks:
+      - app
+      - data
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /backup-work:uid=33,gid=33,mode=0700,size=1g
+    mem_limit: 1536m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/backup-healthcheck.sh"]
+      interval: 5m
+      timeout: 10s
+      retries: 3
+      start_period: 6h
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 10m
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  restore:
+    image: "${BACKUP_IMAGE:-cuearena/backup}:${IMAGE_TAG:?Set IMAGE_TAG in .env.production}"
+    profiles: ["ops"]
+    entrypoint: ["/usr/local/bin/restore.sh"]
+    env_file:
+      - .env.backup
+    volumes:
+      - restore_staging:/restore
+    networks:
+      - app
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: "no"
+
+networks:
+  edge:
+    driver: bridge
+  app:
+    driver: bridge
+  data:
+    driver: bridge
+    internal: true
+
+volumes:
+  caddy_data:
+  caddy_config:
+  mysql_data:
+  public_storage:
+  private_storage:
+  public_uploads:
+  backup_state:
+  restore_staging:

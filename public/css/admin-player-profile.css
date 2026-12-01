@@ -1,0 +1,517 @@
+/* Keep the portrait focal point centered inside the player's circular avatar. */
+.profile-player-avatar:not(.profile-organizer-avatar) img {
+    object-position: 50% 50%;
+}
+
+/* Let both profile detail lists share the same bottom edge on the overview row. */
+.profile-player-details-grid {
+    align-items: stretch;
+}
+
+.profile-player-details-grid .profile-detail-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.profile-player-details-grid .profile-definition-grid {
+    flex: 1 1 auto;
+}
+
+.profile-player-details-grid .profile-definition-single {
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+    .profile-player-details-grid {
+        align-items: start;
+    }
+
+    .profile-player-details-grid .profile-definition-single {
+        grid-template-rows: none;
+    }
+}
+
+/* Player dossier: a flat, high-contrast surface tuned for quick admin scans. */
+body:has(.player-profile-page) .main-column {
+    color: var(--ink);
+    background: var(--ground);
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+}
+
+body:has(.player-profile-page) .topbar {
+    background: var(--paper);
+    border-color: var(--line);
+}
+
+body:has(.player-profile-page) .main-content {
+    background: var(--ground);
+}
+
+body:has(.player-profile-page) .admin-page-navigation {
+    color: var(--muted);
+}
+
+body:has(.player-profile-page) .admin-back-button {
+    border-radius: 0;
+    background: var(--paper);
+}
+
+.player-profile-page {
+    gap: 17px;
+    color: var(--ink);
+}
+
+.player-profile-page :is(.panel, .profile-hero) {
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--paper);
+    box-shadow: none;
+}
+
+.player-profile-hero {
+    min-height: 136px;
+    padding: 21px 23px;
+    border-inline-start: 3px solid var(--gold) !important;
+}
+
+.player-profile-hero .profile-identity {
+    gap: 17px;
+}
+
+.player-profile-page .profile-player-avatar {
+    width: 68px;
+    height: 68px;
+    border: 1px solid var(--gold);
+    border-radius: 0;
+    background: var(--soft);
+    color: var(--gold);
+    box-shadow: none;
+}
+
+.player-profile-identity-copy {
+    min-width: 0;
+}
+
+.player-profile-page .profile-identity .eyebrow {
+    margin-bottom: 5px;
+    color: var(--maroon);
+    font-size: 10px;
+    letter-spacing: .12em;
+}
+
+.player-profile-identity-copy .eyebrow span {
+    margin-inline-start: 7px;
+    color: var(--muted);
+}
+
+.player-profile-page .profile-identity h1 {
+    margin: 0 0 7px;
+    font-size: clamp(22px, 2.2vw, 29px);
+    font-weight: 600;
+    letter-spacing: -.065em;
+}
+
+.player-profile-page .profile-identity p {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+}
+
+.player-profile-email .overview-svg-icon {
+    width: 14px;
+    height: 14px;
+    color: var(--muted);
+}
+
+.player-profile-page .profile-badges {
+    gap: 6px;
+    margin-top: 9px;
+}
+
+.player-profile-page .profile-badges .badge {
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .01em;
+}
+
+.player-profile-page .profile-badges .badge-green {
+    border-color: color-mix(in srgb, var(--green) 38%, var(--line));
+    color: var(--green);
+}
+
+.player-profile-page .profile-badges .badge-red {
+    border-color: color-mix(in srgb, var(--red) 38%, var(--line));
+    color: var(--red);
+}
+
+.player-profile-page .profile-badges .badge-gold {
+    border-color: color-mix(in srgb, var(--gold) 38%, var(--line));
+    color: var(--gold);
+}
+
+.player-profile-page .profile-badges .overview-svg-icon {
+    width: 12px;
+    height: 12px;
+}
+
+.player-profile-page .profile-actions .btn {
+    min-height: 40px;
+    padding-inline: 14px;
+    border-radius: 0;
+    font-family: inherit;
+    font-size: 10px;
+    letter-spacing: .01em;
+}
+
+.player-profile-page .profile-actions .btn-primary {
+    border-color: var(--maroon);
+    background: var(--maroon);
+    color: #ffffff;
+}
+
+.player-profile-page .profile-actions .btn-primary:hover {
+    background: var(--maroon-dark);
+    color: #ffffff;
+}
+
+.player-profile-page .profile-actions .overview-svg-icon {
+    width: 15px;
+    height: 15px;
+}
+
+.player-profile-tabs {
+    gap: 0;
+    padding-inline: 0;
+    border-color: var(--line);
+}
+
+.player-profile-tabs a {
+    gap: 9px;
+    min-height: 49px;
+    padding-inline: 15px;
+    border-bottom-width: 2px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .01em;
+}
+
+.player-profile-tabs a:hover,
+.player-profile-tabs a.is-active {
+    border-color: var(--maroon);
+    color: var(--maroon);
+}
+
+.player-profile-tabs a .player-profile-tab-icon {
+    display: grid;
+    place-items: center;
+    width: 25px;
+    min-width: 25px;
+    height: 25px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--soft);
+    color: var(--muted);
+}
+
+.player-profile-tabs a:is(:hover, .is-active) .player-profile-tab-icon {
+    border-color: color-mix(in srgb, var(--maroon) 35%, var(--line));
+    color: var(--maroon);
+}
+
+.player-profile-tabs .player-profile-tab-icon .overview-svg-icon {
+    width: 14px;
+    height: 14px;
+}
+
+.player-profile-tabs a .player-profile-tab-count {
+    display: grid;
+    place-items: center;
+    min-width: 21px;
+    height: 20px;
+    padding: 0 5px;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--soft);
+    color: var(--muted);
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+}
+
+.player-profile-overview {
+    gap: 15px;
+}
+
+.player-profile-overview-heading {
+    align-items: center;
+    padding-top: 2px;
+}
+
+.player-profile-page .profile-section-heading .eyebrow {
+    margin-bottom: 5px;
+    color: var(--maroon);
+    font-size: 10px;
+}
+
+.player-profile-page .profile-section-heading h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -.055em;
+}
+
+.player-profile-page .profile-text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--maroon);
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.player-profile-page .profile-text-link .overview-svg-icon {
+    width: 14px;
+    height: 14px;
+}
+
+.player-profile-page .profile-content-grid {
+    gap: 12px;
+}
+
+.player-profile-page .profile-detail-panel {
+    min-height: 100%;
+    overflow: hidden;
+}
+
+.player-profile-page .player-detail-panel-heading {
+    min-height: 69px;
+    justify-content: flex-start;
+    gap: 13px;
+    padding: 14px 18px;
+    border-color: var(--line);
+    background: var(--soft);
+}
+
+.player-profile-page .player-detail-panel-heading h2 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -.02em;
+}
+
+.player-profile-page .player-detail-panel-heading p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.player-profile-page .player-profile-icon-tile {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--paper);
+    color: var(--gold);
+}
+
+.player-profile-page .player-profile-icon-tile .overview-svg-icon {
+    width: 17px;
+    height: 17px;
+}
+
+.player-profile-page .profile-definition-grid {
+    padding: 5px 18px 13px;
+}
+
+.player-profile-page .profile-definition-grid > div {
+    padding: 10px 0;
+    border-color: var(--line);
+}
+
+.player-profile-page .profile-definition-grid dt {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 650;
+    letter-spacing: .08em;
+}
+
+.player-profile-page .profile-definition-grid dd {
+    margin-top: 6px;
+    color: var(--ink);
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.player-profile-page .profile-definition-grid dd .country-label {
+    color: inherit;
+}
+
+.player-profile-page .profile-social-links a {
+    color: var(--maroon);
+}
+
+.player-profile-stats {
+    display: grid;
+    gap: 0 !important;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--paper);
+}
+
+.player-profile-stats .profile-stat-card {
+    display: grid;
+    grid-template-columns: 17px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 7px 10px;
+    min-height: 82px;
+    padding: 13px 16px;
+    border: 0;
+    border-inline-end: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--paper);
+}
+
+.player-profile-stats .profile-stat-card:last-child {
+    border-inline-end: 0;
+}
+
+.player-profile-stat-icon {
+    display: grid;
+    grid-row: 1 / span 2;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    color: var(--gold) !important;
+}
+
+.player-profile-stat-icon .overview-svg-icon {
+    width: 16px;
+    height: 16px;
+}
+
+.player-profile-stats .profile-stat-card > span:nth-child(2) {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .09em;
+}
+
+.player-profile-stats .profile-stat-card strong {
+    grid-column: 2;
+    color: var(--ink);
+    font-size: 21px;
+    font-weight: 500;
+    letter-spacing: -.06em;
+}
+
+.player-profile-page .player-profile-access .panel-header {
+    min-height: 69px;
+}
+
+.player-profile-page .player-profile-access .panel-body {
+    padding: 13px 16px;
+}
+
+.player-profile-page .player-profile-access .actions {
+    gap: 7px;
+}
+
+.player-profile-page .player-profile-access .actions .btn {
+    min-height: 36px;
+    padding: 7px 10px;
+    border-radius: 0;
+    background: var(--paper);
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.player-profile-page .player-profile-access .actions .btn:hover {
+    border-color: var(--maroon);
+    color: var(--maroon);
+    transform: none;
+}
+
+.player-profile-page .player-profile-access .actions .btn-danger {
+    color: var(--red);
+}
+
+.player-profile-page :is(.btn, .profile-text-link, .profile-tabs a, .profile-social-links a):focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+    .player-profile-page .profile-content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .player-profile-page .profile-detail-panel {
+        min-height: 0;
+    }
+}
+
+@media (max-width: 620px) {
+    .player-profile-hero {
+        padding: 17px;
+    }
+
+    .player-profile-page .profile-player-avatar {
+        width: 52px;
+        height: 52px;
+        font-size: 19px;
+    }
+
+    .player-profile-page .profile-identity h1 {
+        font-size: 21px;
+    }
+
+    .player-profile-page .profile-actions {
+        width: 100%;
+    }
+
+    .player-profile-page .profile-actions .btn {
+        width: 100%;
+    }
+
+    .player-profile-tabs a {
+        gap: 6px;
+        padding-inline: 8px;
+        font-size: 9px;
+    }
+
+    .player-profile-tabs a .player-profile-tab-icon {
+        width: 22px;
+        min-width: 22px;
+        height: 22px;
+    }
+
+    .player-profile-overview-heading {
+        align-items: flex-start;
+        flex-direction: row;
+    }
+
+    .player-profile-stats .profile-stat-card {
+        min-height: 74px;
+        padding: 11px;
+    }
+
+    .player-profile-stats .profile-stat-card:nth-child(2) {
+        border-inline-end: 0;
+    }
+
+    .player-profile-stats .profile-stat-card:nth-child(-n + 2) {
+        border-bottom: 1px solid var(--line);
+    }
+}

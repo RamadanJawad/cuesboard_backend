@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Admin sign in · CueBoard</title><link rel="stylesheet" href="{{ asset('css/admin.css') }}"></head>
+<body><div class="login-page"><section class="login-brand"><div class="brand"><span class="brand-mark">CB</span><span><span class="brand-name">CueBoard</span><span class="brand-caption">Platform administration</span></span></div><div><p class="eyebrow" style="color:#d4ad79">ADMINISTRATION</p><h1>One clear view of the game.</h1><p>Manage players, organizers, competitions, and editorial content from one secure workspace.</p></div><span style="font-size:12px;color:#b7a8aa">CueBoard · Super Admin</span></section>
+<section class="login-form-side"><form class="login-box" method="POST" action="{{ route('admin.login.store') }}">@csrf<p class="eyebrow">Secure access</p><h2>Welcome back</h2><p>Sign in with an active Admin account.</p>
+@if($errors->any())<div class="alert" role="alert">{{ $errors->first() }}</div>@endif
+<div class="form-field"><label for="email">Email address</label><input class="field" id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="username" required autofocus></div>
+<div class="form-field"><label for="password">Password</label><input class="field" id="password" name="password" type="password" autocomplete="current-password" required></div>
+<label style="display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12px;margin:15px 0"><input type="checkbox" name="remember" value="1">Remember me</label><button class="btn btn-primary" type="submit">Sign in</button></form></section></div></body></html>
